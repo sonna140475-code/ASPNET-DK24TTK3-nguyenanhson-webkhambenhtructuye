@@ -1,0 +1,375 @@
+﻿@model DatLichKham.Models.LichKham
+
+@{
+    ViewBag.Title = "Đặt lịch hẹn";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var u = Session["user"] as DatLichKham.Models.NguoiDung;
+}
+
+<style type="text/css">
+    .appointment-create-page {
+        width: 100%;
+        max-width: 720px;
+        margin: 10px auto 30px;
+    }
+
+    .appointment-form-card {
+        padding: 38px 42px;
+        background-color: #ffffff;
+        border: 1px solid #e1ebeb;
+        border-radius: 16px;
+        box-shadow: 0 14px 40px rgba(31, 76, 79, 0.1);
+    }
+
+    .appointment-form-header {
+        margin-bottom: 28px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e7eeee;
+    }
+
+    .appointment-form-title {
+        margin: 0 0 9px;
+        color: #203040;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .appointment-form-description {
+        margin: 0;
+        color: #718092;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .appointment-validation-summary {
+        margin-bottom: 20px;
+        padding: 12px 15px;
+        background-color: #fff1f1;
+        border: 1px solid #f4caca;
+        border-radius: 8px;
+        color: #c43838;
+        font-size: 13px;
+    }
+
+        .appointment-validation-summary ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+    .appointment-form-group {
+        margin-bottom: 21px;
+    }
+
+    .appointment-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #354657;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .appointment-input,
+    .appointment-select,
+    .appointment-textarea {
+        width: 100%;
+        padding: 10px 13px;
+        background-color: #ffffff;
+        border: 1px solid #cedadb;
+        border-radius: 9px;
+        color: #263648;
+        box-shadow: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .appointment-input,
+    .appointment-select {
+        height: 46px;
+    }
+
+    .appointment-textarea {
+        min-height: 120px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+        .appointment-input:focus,
+        .appointment-select:focus,
+        .appointment-textarea:focus {
+            border-color: #0d9488;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.11);
+        }
+
+    .appointment-input[readonly] {
+        background-color: #f5f8f8;
+        color: #607181;
+        cursor: not-allowed;
+    }
+
+    .appointment-input.input-validation-error,
+    .appointment-select.input-validation-error,
+    .appointment-textarea.input-validation-error {
+        border-color: #dc4c4c;
+    }
+
+    .field-validation-error {
+        display: block;
+        margin-top: 7px;
+        color: #c93c3c;
+        font-size: 12px;
+    }
+
+    .appointment-note {
+        margin-top: 7px;
+        color: #82909f;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .appointment-actions {
+        display: flex;
+        gap: 11px;
+        margin-top: 28px;
+    }
+
+    .appointment-submit {
+        flex: 1;
+        height: 47px;
+        background-color: #0d9488;
+        border: 1px solid #0d9488;
+        border-radius: 9px;
+        color: #ffffff;
+        font-weight: 700;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+        .appointment-submit:hover,
+        .appointment-submit:focus {
+            background-color: #087f8c;
+            border-color: #087f8c;
+            color: #ffffff;
+            outline: none;
+            transform: translateY(-1px);
+        }
+
+    .appointment-back {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 47px;
+        background-color: #ffffff;
+        border: 1px solid #cedadb;
+        border-radius: 9px;
+        color: #607181;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+        .appointment-back:hover,
+        .appointment-back:focus {
+            background-color: #f3f8f8;
+            border-color: #a9c9c6;
+            color: #087f8c;
+            text-decoration: none;
+        }
+
+    @@media (max-width: 767px) {
+        .appointment-create-page {
+            margin-top: 0;
+        }
+
+        .appointment-form-card {
+            padding: 28px 22px;
+            border-radius: 14px;
+        }
+
+        .appointment-form-title {
+            font-size: 25px;
+        }
+
+        .appointment-actions {
+            display: block;
+        }
+
+        .appointment-submit,
+        .appointment-back {
+            width: 100%;
+        }
+
+        .appointment-back {
+            margin-top: 10px;
+        }
+    }
+</style>
+
+<div class="appointment-create-page">
+    <div class="appointment-form-card">
+        <div class="appointment-form-header">
+            <h1 class="appointment-form-title">
+                Đặt lịch hẹn khám
+            </h1>
+
+            <p class="appointment-form-description">
+                Vui lòng nhập đầy đủ thông tin lịch hẹn.
+            </p>
+        </div>
+
+        @using (Html.BeginForm(
+            "Create",
+            "LichKham",
+            FormMethod.Post,
+            new { @class = "appointment-form" }))
+        {
+            @Html.AntiForgeryToken()
+
+            @Html.ValidationSummary(
+                true,
+                "",
+                new
+                {
+                    @class =
+                        "text-danger appointment-validation-summary"
+                })
+
+            if (u != null)
+            {
+                <input type="hidden"
+                       id="IDNguoiDung"
+                       name="IDNguoiDung"
+                       value="@u.IDNguoiDung" />
+            }
+
+            <div class="appointment-form-group">
+                <label class="appointment-label">
+                    Người đặt lịch khám
+                </label>
+
+                <input type="text"
+                       class="form-control appointment-input"
+                       value="@(u != null ? u.HoTen : "")"
+                       readonly="readonly" />
+
+                @Html.ValidationMessageFor(
+                    model => model.IDNguoiDung,
+                    "",
+                    new { @class = "text-danger" })
+            </div>
+
+            <div class="appointment-form-group">
+                @Html.LabelFor(
+                    model => model.IDQuanTri,
+                    "Bác sĩ",
+                    new { @class = "appointment-label" })
+
+                @Html.DropDownList(
+                    "IDQuanTri",
+                    null,
+                    "Chọn bác sĩ",
+                    new
+                    {
+                        @class =
+                            "form-control appointment-select"
+                    })
+
+                @Html.ValidationMessageFor(
+                    model => model.IDQuanTri,
+                    "",
+                    new { @class = "text-danger" })
+            </div>
+
+            <div class="appointment-form-group">
+                @Html.LabelFor(
+                    model => model.DiaChi,
+                    "Địa chỉ",
+                    new { @class = "appointment-label" })
+
+                @Html.TextBoxFor(
+                    model => model.DiaChi,
+                    new
+                    {
+                        @class = "form-control appointment-input",
+                        placeholder = "Nhập địa chỉ hiện tại",
+                        maxlength = "100",
+                        autocomplete = "street-address"
+                    })
+
+                @Html.ValidationMessageFor(
+                    model => model.DiaChi,
+                    "",
+                    new { @class = "text-danger" })
+            </div>
+
+            <div class="appointment-form-group">
+                @Html.LabelFor(
+                    model => model.ChuDe,
+                    "Lý do đặt lịch",
+                    new { @class = "appointment-label" })
+
+                @Html.TextAreaFor(
+                    model => model.ChuDe,
+                    new
+                    {
+                        @class =
+                            "form-control appointment-textarea",
+                        placeholder =
+                            "Nhập triệu chứng hoặc nội dung cần tư vấn",
+                        rows = "5",
+                        maxlength = "100"
+                    })
+
+                <div class="appointment-note">
+                    Nội dung tối đa 100 ký tự.
+                </div>
+
+                @Html.ValidationMessageFor(
+                    model => model.ChuDe,
+                    "",
+                    new { @class = "text-danger" })
+            </div>
+
+            <div class="appointment-form-group">
+                @Html.LabelFor(
+                    model => model.BatDau,
+                    "Thời gian hẹn",
+                    new { @class = "appointment-label" })
+
+                @Html.TextBoxFor(
+                    model => model.BatDau,
+                    "{0:yyyy-MM-ddTHH:mm}",
+                    new
+                    {
+                        @class = "form-control appointment-input",
+                        type = "datetime-local"
+                    })
+
+                @Html.ValidationMessageFor(
+                    model => model.BatDau,
+                    "",
+                    new { @class = "text-danger" })
+            </div>
+
+            <div class="appointment-actions">
+                <button type="submit"
+                        class="appointment-submit">
+                    Đặt lịch ngay
+                </button>
+
+                <a href="@Url.Action(
+                             "Index",
+                             "LichKham",
+                             new
+                             {
+                                 id = u != null
+                                     ? u.IDNguoiDung
+                                     : 0
+                             }
+                         )"
+                   class="appointment-back">
+                    Quay lại
+                </a>
+            </div>
+        }
+    </div>
+</div>

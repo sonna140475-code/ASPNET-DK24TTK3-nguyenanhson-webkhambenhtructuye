@@ -1,0 +1,611 @@
+﻿@{
+    ViewBag.Title = "Đặt lịch khám trực tuyến";
+}
+
+<style type="text/css">
+    .booking-home {
+        padding: 30px 0 55px;
+        color: #263648;
+    }
+
+    /* Banner chính */
+    .booking-hero {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-height: 430px;
+        padding: 55px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #087f8c 0%, #0d9488 55%, #34b7a7 100%);
+        border-radius: 22px;
+        box-shadow: 0 18px 45px rgba(16, 100, 110, 0.2);
+    }
+
+        .booking-hero::before,
+        .booking-hero::after {
+            position: absolute;
+            content: "";
+            border: 45px solid rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+        }
+
+        .booking-hero::before {
+            top: -110px;
+            right: -70px;
+            width: 300px;
+            height: 300px;
+        }
+
+        .booking-hero::after {
+            bottom: -160px;
+            left: 35%;
+            width: 340px;
+            height: 340px;
+        }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        flex: 1.2;
+        padding-right: 55px;
+        color: #ffffff;
+    }
+
+    .hero-label {
+        display: inline-block;
+        margin-bottom: 18px;
+        padding: 7px 15px;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 30px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .hero-title {
+        max-width: 650px;
+        margin: 0 0 18px;
+        font-size: 42px;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .hero-description {
+        max-width: 620px;
+        margin: 0 0 30px;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 17px;
+        line-height: 1.7;
+    }
+
+    .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .booking-button {
+        display: inline-block;
+        padding: 13px 23px;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.25s ease;
+    }
+
+    .booking-button-primary {
+        background: #ffffff;
+        color: #087f8c;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.13);
+    }
+
+        .booking-button-primary:hover,
+        .booking-button-primary:focus {
+            color: #066773;
+            text-decoration: none;
+            transform: translateY(-2px);
+        }
+
+    .booking-button-outline {
+        background: transparent;
+        border-color: rgba(255, 255, 255, 0.65);
+        color: #ffffff;
+    }
+
+        .booking-button-outline:hover,
+        .booking-button-outline:focus {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+    /* Thẻ đặt lịch */
+    .appointment-panel {
+        position: relative;
+        z-index: 2;
+        flex: 0.8;
+        max-width: 390px;
+        padding: 30px;
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 18px 45px rgba(0, 55, 62, 0.2);
+    }
+
+    .appointment-panel-label {
+        margin-bottom: 9px;
+        color: #0d9488;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .appointment-panel-title {
+        margin: 0 0 10px;
+        color: #203040;
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .appointment-panel-description {
+        margin-bottom: 23px;
+        color: #6d7b8a;
+        line-height: 1.6;
+    }
+
+    .appointment-list {
+        margin: 0 0 25px;
+        padding: 0;
+        list-style: none;
+    }
+
+        .appointment-list li {
+            position: relative;
+            margin-bottom: 15px;
+            padding-left: 34px;
+            color: #435466;
+            line-height: 1.5;
+        }
+
+            .appointment-list li::before {
+                position: absolute;
+                top: 0;
+                left: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 23px;
+                height: 23px;
+                content: "✓";
+                background: #dcfce7;
+                border-radius: 50%;
+                color: #16845b;
+                font-size: 12px;
+                font-weight: 700;
+            }
+
+    .appointment-panel-action {
+        display: block;
+        width: 100%;
+        padding: 13px 18px;
+        background: #0d9488;
+        border-radius: 9px;
+        color: #ffffff;
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+        transition: background-color 0.25s ease;
+    }
+
+        .appointment-panel-action:hover,
+        .appointment-panel-action:focus {
+            background: #087f8c;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+    /* Tiêu đề các khu vực */
+    .section-heading {
+        max-width: 680px;
+        margin: 55px auto 30px;
+        text-align: center;
+    }
+
+    .section-heading-label {
+        display: inline-block;
+        margin-bottom: 10px;
+        color: #0d9488;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .section-heading-title {
+        margin: 0 0 12px;
+        color: #203040;
+        font-size: 30px;
+        font-weight: 700;
+    }
+
+    .section-heading-description {
+        margin: 0;
+        color: #718092;
+        line-height: 1.7;
+    }
+
+    /* Lợi ích */
+    .benefit-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .benefit-card {
+        padding: 28px;
+        background: #ffffff;
+        border: 1px solid #e5ecf1;
+        border-radius: 16px;
+        box-shadow: 0 10px 28px rgba(37, 65, 82, 0.07);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+        .benefit-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(37, 65, 82, 0.12);
+        }
+
+    .benefit-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        margin-bottom: 20px;
+        background: #e6fffb;
+        border-radius: 14px;
+        color: #0d9488;
+        font-size: 21px;
+        font-weight: 700;
+    }
+
+    .benefit-title {
+        margin: 0 0 10px;
+        color: #203040;
+        font-size: 19px;
+        font-weight: 700;
+    }
+
+    .benefit-description {
+        margin: 0;
+        color: #718092;
+        line-height: 1.7;
+    }
+
+    /* Quy trình */
+    .booking-process {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .process-item {
+        position: relative;
+        padding: 28px;
+        background: #f7fbfb;
+        border: 1px solid #deeeee;
+        border-radius: 16px;
+    }
+
+    .process-number {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        margin-bottom: 17px;
+        background: #0d9488;
+        border-radius: 50%;
+        color: #ffffff;
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .process-title {
+        margin: 0 0 9px;
+        color: #203040;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .process-description {
+        margin: 0;
+        color: #718092;
+        line-height: 1.7;
+    }
+
+    /* Khối hành động cuối trang */
+    .booking-callout {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 30px;
+        margin-top: 55px;
+        padding: 35px 40px;
+        background: #edfafa;
+        border: 1px solid #d4eeee;
+        border-radius: 18px;
+    }
+
+    .callout-content {
+        max-width: 700px;
+    }
+
+    .callout-title {
+        margin: 0 0 9px;
+        color: #203040;
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .callout-description {
+        margin: 0;
+        color: #657587;
+        line-height: 1.7;
+    }
+
+    .callout-button {
+        flex-shrink: 0;
+        display: inline-block;
+        padding: 13px 22px;
+        background: #0d9488;
+        border-radius: 9px;
+        color: #ffffff;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+        .callout-button:hover,
+        .callout-button:focus {
+            background: #087f8c;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+    @@media (max-width: 991px) {
+        .booking-hero {
+            display: block;
+            padding: 40px;
+        }
+
+        .hero-content {
+            padding-right: 0;
+        }
+
+        .appointment-panel {
+            max-width: none;
+            margin-top: 35px;
+        }
+
+        .benefit-grid,
+        .booking-process {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .booking-home {
+            padding-top: 15px;
+        }
+
+        .booking-hero {
+            min-height: auto;
+            padding: 30px 22px;
+            border-radius: 15px;
+        }
+
+        .hero-title {
+            font-size: 30px;
+        }
+
+        .hero-description {
+            font-size: 15px;
+        }
+
+        .hero-actions {
+            display: block;
+        }
+
+        .booking-button {
+            display: block;
+            margin-bottom: 11px;
+            text-align: center;
+        }
+
+        .appointment-panel {
+            padding: 24px;
+        }
+
+        .section-heading {
+            margin-top: 42px;
+        }
+
+        .section-heading-title {
+            font-size: 25px;
+        }
+
+        .booking-callout {
+            display: block;
+            padding: 28px 24px;
+            text-align: center;
+        }
+
+        .callout-button {
+            display: block;
+            margin-top: 22px;
+        }
+    }
+</style>
+
+<div class="booking-home">
+    <section class="booking-hero">
+        <div class="hero-content">
+            <span class="hero-label">Đặt lịch khám bệnh trực tuyến</span>
+
+            <h1 class="hero-title">
+                Chủ động lựa chọn thời gian khám phù hợp với bạn
+            </h1>
+
+            <p class="hero-description">
+                Tìm kiếm cơ sở y tế, lựa chọn lịch khám và gửi yêu cầu đặt lịch
+                nhanh chóng ngay trên hệ thống.
+            </p>
+
+            <div class="hero-actions">
+                <a href="@Url.Action("Index", "Trungtamyte")"
+                   class="booking-button booking-button-primary">
+                    Chọn cơ sở khám
+                </a>
+
+                <a href="#quy-trinh"
+                   class="booking-button booking-button-outline">
+                    Xem quy trình đặt lịch
+                </a>
+            </div>
+        </div>
+
+        <div class="appointment-panel">
+            <div class="appointment-panel-label">Đặt lịch thuận tiện</div>
+
+            <h2 class="appointment-panel-title">
+                Đăng ký lịch khám ngay
+            </h2>
+
+            <p class="appointment-panel-description">
+                Bắt đầu bằng việc lựa chọn trung tâm y tế phù hợp với nhu cầu
+                khám bệnh của bạn.
+            </p>
+
+            <ul class="appointment-list">
+                <li>Lựa chọn cơ sở y tế phù hợp</li>
+                <li>Chủ động lựa chọn ngày và giờ khám</li>
+                <li>Hạn chế thời gian chờ đợi tại cơ sở y tế</li>
+            </ul>
+
+            <a href="@Url.Action("Index", "Trungtamyte")"
+               class="appointment-panel-action">
+                Bắt đầu đặt lịch
+            </a>
+        </div>
+    </section>
+
+    <section>
+        <div class="section-heading">
+            <span class="section-heading-label">Tiện ích hệ thống</span>
+
+            <h2 class="section-heading-title">
+                Đặt lịch khám đơn giản và thuận tiện
+            </h2>
+
+            <p class="section-heading-description">
+                Hệ thống hỗ trợ người bệnh chủ động hơn trong việc lựa chọn
+                địa điểm và thời gian khám.
+            </p>
+        </div>
+
+        <div class="benefit-grid">
+            <article class="benefit-card">
+                <div class="benefit-icon">01</div>
+
+                <h3 class="benefit-title">Tìm kiếm cơ sở y tế</h3>
+
+                <p class="benefit-description">
+                    Tra cứu và lựa chọn trung tâm y tế phù hợp với vị trí
+                    và nhu cầu khám bệnh.
+                </p>
+            </article>
+
+            <article class="benefit-card">
+                <div class="benefit-icon">02</div>
+
+                <h3 class="benefit-title">Chủ động thời gian</h3>
+
+                <p class="benefit-description">
+                    Lựa chọn thời gian khám phù hợp mà không cần đến trực tiếp
+                    cơ sở y tế để đăng ký.
+                </p>
+            </article>
+
+            <article class="benefit-card">
+                <div class="benefit-icon">03</div>
+
+                <h3 class="benefit-title">Quản lý lịch khám</h3>
+
+                <p class="benefit-description">
+                    Theo dõi thông tin lịch hẹn và chuẩn bị đầy đủ trước khi
+                    đến khám.
+                </p>
+            </article>
+        </div>
+    </section>
+
+    <section id="quy-trinh">
+        <div class="section-heading">
+            <span class="section-heading-label">Quy trình đăng ký</span>
+
+            <h2 class="section-heading-title">
+                Hoàn thành đặt lịch trong 3 bước
+            </h2>
+
+            <p class="section-heading-description">
+                Quy trình rõ ràng giúp người bệnh dễ dàng gửi yêu cầu
+                đặt lịch khám trực tuyến.
+            </p>
+        </div>
+
+        <div class="booking-process">
+            <article class="process-item">
+                <div class="process-number">1</div>
+
+                <h3 class="process-title">Chọn cơ sở khám</h3>
+
+                <p class="process-description">
+                    Tìm kiếm và lựa chọn trung tâm y tế phù hợp với nhu cầu.
+                </p>
+            </article>
+
+            <article class="process-item">
+                <div class="process-number">2</div>
+
+                <h3 class="process-title">Chọn lịch khám</h3>
+
+                <p class="process-description">
+                    Chọn ngày, khung giờ và cung cấp thông tin người bệnh.
+                </p>
+            </article>
+
+            <article class="process-item">
+                <div class="process-number">3</div>
+
+                <h3 class="process-title">Xác nhận lịch hẹn</h3>
+
+                <p class="process-description">
+                    Kiểm tra thông tin và hoàn tất yêu cầu đặt lịch khám.
+                </p>
+            </article>
+        </div>
+    </section>
+
+    <section class="booking-callout">
+        <div class="callout-content">
+            <h2 class="callout-title">
+                Bạn đã sẵn sàng đặt lịch khám?
+            </h2>
+
+            <p class="callout-description">
+                Lựa chọn cơ sở y tế phù hợp và bắt đầu đăng ký lịch khám
+                trực tuyến ngay trên hệ thống.
+            </p>
+        </div>
+    </section>
+</div>

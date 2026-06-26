@@ -1,0 +1,425 @@
+﻿@{
+    var u = Session["userAdmin"] as DatLichKham.Models.QuanTri;
+
+    var currentController =
+        (ViewContext.RouteData.Values["controller"] ?? "").ToString();
+
+    var accountMenuActive =
+        currentController == "QuanTris" ||
+        currentController == "NguoiDungs";
+
+    var categoryMenuActive =
+        currentController == "HoiDaps" ||
+        currentController == "LichKhams" ||
+        currentController == "TinTucs" ||
+        currentController == "Solieus" ||
+        currentController == "TrungTamGanNhats";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+
+    <meta name="description"
+          content="Trang quản trị hệ thống đặt lịch khám bệnh" />
+
+    <title>@ViewBag.Title - Trang quản trị</title>
+
+    <link href="~/Common/layoutAdmin/css/styles.css"
+          rel="stylesheet" />
+
+    <link href="~/Common/Icon/css/all.min.css"
+          rel="stylesheet" />
+
+    <link href="https://cdn.datatables.net/1.10.20/css/dataTables.bootstrap4.min.css"
+          rel="stylesheet" />
+
+    <style>
+        body {
+            background-color: #f4f6fb;
+        }
+
+        /* Thanh điều hướng trên cùng */
+        .admin-topbar {
+            min-height: 56px;
+            background: linear-gradient(90deg, #1e3a5f, #4f46e5);
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+        }
+
+            .admin-topbar .navbar-brand {
+                color: #ffffff;
+                font-weight: 600;
+            }
+
+                .admin-topbar .navbar-brand:hover,
+                .admin-topbar .navbar-brand:focus {
+                    color: #ffffff;
+                }
+
+            .admin-topbar .navbar-text,
+            .admin-topbar .nav-link {
+                color: rgba(255, 255, 255, 0.9);
+            }
+
+                .admin-topbar .nav-link:hover,
+                .admin-topbar .nav-link:focus {
+                    color: #ffffff;
+                }
+
+        .admin-user-name {
+            max-width: 220px;
+        }
+
+        /* Sidebar */
+        .admin-sidebar {
+            background-color: #111827;
+        }
+
+            .admin-sidebar .sb-sidenav-menu-heading {
+                color: #94a3b8;
+            }
+
+            .admin-sidebar .nav-link {
+                color: #cbd5e1;
+            }
+
+                .admin-sidebar .nav-link:hover,
+                .admin-sidebar .nav-link:focus {
+                    background-color: #1f2937;
+                    color: #ffffff;
+                }
+
+                .admin-sidebar .nav-link.active {
+                    background-color: #4f46e5;
+                    color: #ffffff;
+                }
+
+                    .admin-sidebar .nav-link.active .sb-nav-link-icon,
+                    .admin-sidebar .nav-link:hover .sb-nav-link-icon {
+                        color: #ffffff;
+                    }
+
+            .admin-sidebar .sb-nav-link-icon {
+                color: #a5b4fc;
+            }
+
+            .admin-sidebar .sb-sidenav-collapse-arrow {
+                color color: #ffffff;
+            }
+
+            .admin-sidebar .sb-nav-link-icon {
+                color: #: #94a3b8;
+            }
+
+            .admin-sidebar .sb-sidenav-menu-nested {
+                background-color: rgba(15, 23, 42, 0.45);
+            }
+
+                .admin-sidebar .sb-sidenav-menu-nested .nav-link {
+                    padding-top: 0.75rem;
+                    padding-bottom: 0.75rem;
+                }
+
+            .admin-sidebar .sb-sidenav-footer {
+                background-color: #0b1120;
+                color: #cbd5e1;
+            }
+
+        /* Nội dung */
+        #layoutSidenav_content {
+            background-color: #f4f6fb;
+        }
+
+        .admin-content {
+            min-height: calc(100vh - 112px);
+        }
+
+        /* Dropdown tài khoản */
+        .admin-user-menu {
+            border: 0;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+        }
+
+            .admin-user-menu .dropdown-item:hover,
+            .admin-user-menu .dropdown-item:focus {
+                background-color: #eef2ff;
+                color: #4338ca;
+            }
+
+        /* Footer */
+        .admin-footer {
+            background-color: #ffffff;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .admin-footer-link {
+            color: #4f46e5;
+            font-weight: 600;
+        }
+
+            .admin-footer-link:hover,
+            .admin-footer-link:focus {
+                color: #3730a3;
+                text-decoration: none;
+            }
+
+        /* DataTables */
+        .page-item.active .page-link {
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+        }
+
+        .page-link {
+            color: #4f46e5;
+        }
+
+            .page-link:hover {
+                color: #3730a3;
+            }
+    </style>
+
+    @RenderSection("styles", required: false)
+</head>
+
+<body class="sb-nav-fixed">
+    <nav class="sb-topnav navbar navbar-expand navbar-dark admin-topbar">
+        <a class="navbar-brand"
+           href="@Url.Action("Index", "HomeAdmin")">
+
+            <i class="fas fa-clinic-medical mr-2"></i>
+            Trang quản trị
+        </a>
+
+        <button class="btn btn-link btn-sm text-white"
+                id="sidebarToggle"
+                type="button"
+                aria-label="Đóng mở menu">
+
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <ul class="navbar-nav ml-auto">
+            @if (u != null)
+            {
+                <li class="nav-item d-none d-sm-flex align-items-center">
+                    <span class="navbar-text admin-user-name text-truncate">
+                        Xin chào, <strong>@u.TaiKhoan</strong>
+                    </span>
+                </li>
+
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle"
+                       id="userDropdown"
+                       href="#"
+                       role="button"
+                       data-toggle="dropdown"
+                       aria-haspopup="true"
+                       aria-expanded="false">
+
+                        <i class="fas fa-user-circle fa-fw"></i>
+                    </a>
+
+                    <div class="dropdown-menu dropdown-menu-right admin-user-menu"
+                         aria-labelledby="userDropdown">
+
+                        <h6 class="dropdown-header">
+                            @u.TaiKhoan
+                        </h6>
+
+                        <div class="dropdown-divider"></div>
+
+                        <a class="dropdown-item"
+                           href="@Url.Action("DangxuatAd", "HomeAdmin")">
+
+                            <i class="fas fa-sign-out-alt mr-2"></i>
+                            Đăng xuất
+                        </a>
+                    </div>
+                </li>
+            }
+            else
+            {
+                <li class="nav-item">
+                    <span class="navbar-text">
+                        Chưa đăng nhập
+                    </span>
+                </li>
+            }
+        </ul>
+    </nav>
+
+    <div id="layoutSidenav">
+        <div id="layoutSidenav_nav">
+            <nav class="sb-sidenav accordion admin-sidebar"
+                 id="sidenavAccordion">
+
+                <div class="sb-sidenav-menu">
+                    <div class="nav">
+                        <div class="sb-sidenav-menu-heading">
+                            Tổng quan
+                        </div>
+
+                        <a class="nav-link @(currentController == "HomeAdmin" ? "active" : "")"
+                           href="@Url.Action("Index", "HomeAdmin")">
+
+                            <div class="sb-nav-link-icon">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+
+                            Bảng điều khiển
+                        </a>
+
+                        <div class="sb-sidenav-menu-heading">
+                            Quản lý
+                        </div>
+
+                        <a class="nav-link @(accountMenuActive ? "" : "collapsed")"
+                           href="#"
+                           data-toggle="collapse"
+                           data-target="#accountMenu"
+                           aria-expanded="@(accountMenuActive ? "true" : "false")"
+                           aria-controls="accountMenu">
+
+                            <div class="sb-nav-link-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+
+                            Tài khoản
+
+                            <div class="sb-sidenav-collapse-arrow">
+                                <i class="fas fa-angle-down"></i>
+                            </div>
+                        </a>
+
+                        <div class="collapse @(accountMenuActive ? "show" : "")"
+                             id="accountMenu"
+                             data-parent="#sidenavAccordion">
+
+                            <nav class="sb-sidenav-menu-nested nav">
+                                <a class="nav-link @(currentController == "QuanTris" ? "active" : "")"
+                                   href="@Url.Action("Index", "QuanTris")">
+
+                                    <i class="fas fa-user-md mr-2"></i>
+                                    Quản lý bác sĩ
+                                </a>
+
+                                <a class="nav-link @(currentController == "NguoiDungs" ? "active" : "")"
+                                   href="@Url.Action("Index", "NguoiDungs")">
+
+                                    <i class="fas fa-user mr-2"></i>
+                                    Quản lý người dùng
+                                </a>
+                            </nav>
+                        </div>
+
+                        <a class="nav-link @(categoryMenuActive ? "" : "collapsed")"
+                           href="#"
+                           data-toggle="collapse"
+                           data-target="#categoryMenu"
+                           aria-expanded="@(categoryMenuActive ? "true" : "false")"
+                           aria-controls="categoryMenu">
+
+                            <div class="sb-nav-link-icon">
+                                <i class="fas fa-list-alt"></i>
+                            </div>
+
+                            Danh mục
+
+                            <div class="sb-sidenav-collapse-arrow">
+                                <i class="fas fa-angle-down"></i>
+                            </div>
+                        </a>
+
+                        <div class="collapse @(categoryMenuActive ? "show" : "")"
+                             id="categoryMenu"
+                             data-parent="#sidenavAccordion">
+
+                            <nav class="sb-sidenav-menu-nested nav">
+                                <a class="nav-link @(currentController == "HoiDaps" ? "active" : "")"
+                                   href="@Url.Action("Index", "HoiDaps")">
+
+                                    <i class="fas fa-comments mr-2"></i>
+                                    Quản lý hỏi đáp
+                                </a>
+
+                                <a class="nav-link @(currentController == "LichKhams" ? "active" : "")"
+                                   href="@Url.Action("Index", "LichKhams")">
+
+                                    <i class="fas fa-calendar-check mr-2"></i>
+                                    Quản lý lịch khám
+                                </a>
+
+                                <a class="nav-link @(currentController == "TinTucs" ? "active" : "")"
+                                   href="@Url.Action("Index", "TinTucs")">
+
+                                    <i class="fas fa-newspaper mr-2"></i>
+                                    Quản lý tin tức
+                                </a>
+
+                                <a class="nav-link @(currentController == "Solieus" ? "active" : "")"
+                                   href="@Url.Action("Index", "Solieus")">
+
+                                    <i class="fas fa-chart-bar mr-2"></i>
+                                    Quản lý số liệu
+                                </a>
+
+                                <a class="nav-link @(currentController == "TrungTamGanNhats" ? "active" : "")"
+                                   href="@Url.Action("Index", "TrungTamGanNhats")">
+
+                                    <i class="fas fa-hospital mr-2"></i>
+                                    Trung tâm y tế
+                                </a>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sb-sidenav-footer">
+                    <div class="small">
+                        Tài khoản đăng nhập
+                    </div>
+
+                    @(u != null ? u.TaiKhoan : "Chưa đăng nhập")
+                </div>
+            </nav>
+        </div>
+
+        <div id="layoutSidenav_content">
+            <main class="admin-content">
+                <div class="container-fluid py-4">
+                    @RenderBody()
+                </div>
+            </main>
+
+            <footer class="admin-footer py-3">
+                <div class="container-fluid">
+                    <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between small">
+                        <div class="text-muted">
+                            &copy; @DateTime.Now.Year Hệ thống đặt lịch khám
+                        </div>
+
+                        <a href="@Url.Action("Index", "HomeAdmin")"
+                           class="admin-footer-link">
+
+                            Trang quản trị
+                        </a>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js"></script>
+    <script src="~/Common/layoutAdmin/js/scripts.js"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

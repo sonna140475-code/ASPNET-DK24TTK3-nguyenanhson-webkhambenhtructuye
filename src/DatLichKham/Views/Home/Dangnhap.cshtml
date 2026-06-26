@@ -1,0 +1,504 @@
+﻿@model DatLichKham.Models.DangNhap
+
+@{
+    ViewBag.Title = "Đăng nhập";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var nd = Session["nguoidung"] as DatLichKham.Models.NguoiDung;
+    var loginError = Convert.ToString(ViewBag.Fail);
+}
+
+<style type="text/css">
+    .login-page {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100vh - 255px);
+        padding: 30px 0;
+    }
+
+    .login-card {
+        display: grid;
+        width: 100%;
+        max-width: 930px;
+        overflow: hidden;
+        background-color: #ffffff;
+        border: 1px solid #e1ebeb;
+        border-radius: 20px;
+        box-shadow: 0 18px 50px rgba(31, 76, 79, 0.12);
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+
+    /* Khu vực giới thiệu */
+    .login-introduction {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 520px;
+        padding: 50px 42px;
+        overflow: hidden;
+        background: linear-gradient( 145deg, #087f8c 0%, #0d9488 55%, #2fb4a5 100% );
+        color: #ffffff;
+    }
+
+        .login-introduction::before,
+        .login-introduction::after {
+            position: absolute;
+            content: "";
+            border: 35px solid rgba(255, 255, 255, 0.07);
+            border-radius: 50%;
+        }
+
+        .login-introduction::before {
+            top: -100px;
+            right: -95px;
+            width: 260px;
+            height: 260px;
+        }
+
+        .login-introduction::after {
+            bottom: -125px;
+            left: -110px;
+            width: 290px;
+            height: 290px;
+        }
+
+    .introduction-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .login-symbol {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 58px;
+        height: 58px;
+        margin-bottom: 25px;
+        background-color: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 16px;
+        font-size: 35px;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .introduction-title {
+        margin: 0 0 16px;
+        font-size: 31px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .introduction-description {
+        margin: 0 0 30px;
+        color: rgba(255, 255, 255, 0.88);
+        font-size: 15px;
+        line-height: 1.75;
+    }
+
+    .login-benefits {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+        .login-benefits li {
+            position: relative;
+            margin-bottom: 15px;
+            padding-left: 33px;
+            color: rgba(255, 255, 255, 0.92);
+            line-height: 1.5;
+        }
+
+            .login-benefits li::before {
+                position: absolute;
+                top: 0;
+                left: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 22px;
+                height: 22px;
+                content: "✓";
+                background-color: rgba(255, 255, 255, 0.18);
+                border-radius: 50%;
+                color: #ffffff;
+                font-size: 11px;
+                font-weight: 700;
+            }
+
+    /* Khu vực biểu mẫu */
+    .login-form-section {
+        display: flex;
+        align-items: center;
+        padding: 48px 52px;
+    }
+
+    .login-form-wrapper {
+        width: 100%;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    .login-heading {
+        margin-bottom: 30px;
+    }
+
+    .login-heading-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #0d9488;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+    }
+
+    .login-title {
+        margin: 0 0 10px;
+        color: #203040;
+        font-size: 29px;
+        font-weight: 700;
+    }
+
+    .login-subtitle {
+        margin: 0;
+        color: #718092;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .registration-success {
+        margin-bottom: 23px;
+        padding: 13px 15px;
+        background-color: #ecfdf5;
+        border: 1px solid #b7efd7;
+        border-radius: 9px;
+        color: #187555;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .login-validation-summary {
+        margin-bottom: 18px;
+    }
+
+        .login-validation-summary ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+    .login-form-group {
+        margin-bottom: 21px;
+    }
+
+    .login-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #354657;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .login-input-wrapper {
+        position: relative;
+    }
+
+    .login-input {
+        width: 100%;
+        height: 46px;
+        padding: 10px 14px;
+        background-color: #ffffff;
+        border: 1px solid #cedadb;
+        border-radius: 9px;
+        color: #263648;
+        box-shadow: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .login-input:focus {
+            border-color: #0d9488;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.11);
+        }
+
+        .login-input.input-validation-error {
+            border-color: #dc4c4c;
+        }
+
+    .field-validation-error {
+        display: block;
+        margin-top: 7px;
+        color: #c93c3c;
+        font-size: 12px;
+    }
+
+    .login-error {
+        margin: 0 0 20px;
+        padding: 12px 14px;
+        background-color: #fff1f1;
+        border: 1px solid #f4caca;
+        border-radius: 8px;
+        color: #c43838;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .login-submit {
+        width: 100%;
+        height: 46px;
+        margin-top: 3px;
+        background-color: #0d9488;
+        border: 1px solid #0d9488;
+        border-radius: 9px;
+        color: #ffffff;
+        font-weight: 700;
+        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+        .login-submit:hover,
+        .login-submit:focus {
+            background-color: #087f8c;
+            border-color: #087f8c;
+            color: #ffffff;
+            outline: none;
+            transform: translateY(-1px);
+        }
+
+    .login-links {
+        margin-top: 25px;
+        padding-top: 22px;
+        border-top: 1px solid #e7eeee;
+        text-align: center;
+    }
+
+    .login-link-row {
+        margin-bottom: 9px;
+        color: #718092;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+        .login-link-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .login-link-row a {
+            color: #0d9488;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+            .login-link-row a:hover,
+            .login-link-row a:focus {
+                color: #087f8c;
+                text-decoration: underline;
+            }
+
+    @@media (max-width: 991px) {
+        .login-card {
+            max-width: 720px;
+            grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+        }
+
+        .login-introduction {
+            padding: 42px 30px;
+        }
+
+        .login-form-section {
+            padding: 42px 35px;
+        }
+
+        .introduction-title {
+            font-size: 26px;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .login-page {
+            min-height: auto;
+            padding: 5px 0 20px;
+        }
+
+        .login-card {
+            display: block;
+            border-radius: 15px;
+        }
+
+        .login-introduction {
+            min-height: auto;
+            padding: 32px 25px;
+        }
+
+        .login-symbol {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 18px;
+            font-size: 30px;
+        }
+
+        .introduction-title {
+            font-size: 24px;
+        }
+
+        .introduction-description {
+            margin-bottom: 20px;
+        }
+
+        .login-benefits {
+            display: none;
+        }
+
+        .login-form-section {
+            padding: 32px 24px;
+        }
+
+        .login-title {
+            font-size: 25px;
+        }
+    }
+</style>
+
+<div class="login-page">
+    <div class="login-card">
+        <section class="login-introduction">
+            <div class="introduction-content">
+                <div class="login-symbol">+</div>
+
+                <h1 class="introduction-title">
+                    Quản lý lịch khám thuận tiện hơn
+                </h1>
+
+                <p class="introduction-description">
+                    Đăng nhập để đặt lịch khám, theo dõi lịch hẹn và quản lý
+                    thông tin khám bệnh của bạn trên hệ thống.
+                </p>
+
+                <ul class="login-benefits">
+                    <li>Chủ động lựa chọn cơ sở và thời gian khám</li>
+                    <li>Theo dõi các lịch hẹn đã đăng ký</li>
+                    <li>Gửi câu hỏi và nhận tư vấn trực tuyến</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="login-form-section">
+            <div class="login-form-wrapper">
+                <div class="login-heading">
+                    <span class="login-heading-label">
+                        Tài khoản người dùng
+                    </span>
+
+                    <h2 class="login-title">Đăng nhập</h2>
+
+                    <p class="login-subtitle">
+                        Nhập thông tin tài khoản để tiếp tục sử dụng hệ thống.
+                    </p>
+                </div>
+
+                @if (nd != null)
+                {
+                    <div class="registration-success">
+                        Chúc mừng <strong>@nd.TaiKhoan</strong> đã đăng ký
+                        thành công. Bạn có thể đăng nhập ngay.
+                    </div>
+                }
+
+                @using (Html.BeginForm(
+                    "Dangnhap",
+                    "Home",
+                    FormMethod.Post,
+                    new { @class = "login-form" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    @Html.ValidationSummary(
+                        true,
+                        "",
+                        new
+                        {
+                            @class =
+                                "text-danger login-validation-summary"
+                        })
+
+                    <div class="login-form-group">
+                        @Html.LabelFor(
+                            model => model.TaiKhoan,
+                            new { @class = "login-label" })
+
+                        <div class="login-input-wrapper">
+                            @Html.TextBoxFor(
+                                model => model.TaiKhoan,
+                                new
+                                {
+                                    @class = "form-control login-input",
+                                    placeholder = "Nhập tên tài khoản",
+                                    autocomplete = "username"
+                                })
+                        </div>
+
+                        @Html.ValidationMessageFor(
+                            model => model.TaiKhoan,
+                            "",
+                            new { @class = "text-danger" })
+                    </div>
+
+                    <div class="login-form-group">
+                        @Html.LabelFor(
+                            model => model.MatKhau,
+                            new { @class = "login-label" })
+
+                        <div class="login-input-wrapper">
+                            @Html.PasswordFor(
+                                model => model.MatKhau,
+                                new
+                                {
+                                    @class = "form-control login-input",
+                                    placeholder = "Nhập mật khẩu",
+                                    autocomplete = "current-password"
+                                })
+                        </div>
+
+                        @Html.ValidationMessageFor(
+                            model => model.MatKhau,
+                            "",
+                            new { @class = "text-danger" })
+                    </div>
+
+                    if (!string.IsNullOrWhiteSpace(loginError))
+                    {
+                        <div class="login-error">
+                            @loginError
+                        </div>
+                    }
+
+                    <button type="submit" class="login-submit">
+                        Đăng nhập
+                    </button>
+
+                    <div class="login-links">
+                        <div class="login-link-row">
+                            Bạn chưa có tài khoản?
+                            @Html.ActionLink(
+                                "Đăng ký ngay",
+                                "Dangky",
+                                "Home"
+                            )
+                        </div>
+
+                        <div class="login-link-row">
+                            Bạn quên mật khẩu?
+                            @Html.ActionLink(
+                                "Khôi phục lại",
+                                "Dangnhap",
+                                "Home"
+                            )
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</div>

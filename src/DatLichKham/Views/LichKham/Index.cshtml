@@ -1,0 +1,972 @@
+﻿@model PagedList.IPagedList<DatLichKham.Models.LichKham>
+
+@using PagedList.Mvc
+
+@{
+    ViewBag.Title = "Lịch khám của bạn";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var u = Session["user"] as DatLichKham.Models.NguoiDung;
+    var userId = u != null ? u.IDNguoiDung : 0;
+    var currentTime = DateTime.Now;
+}
+
+<style type="text/css">
+    .appointments-page {
+        width: 100%;
+    }
+
+    /* Phần đầu trang */
+    .appointments-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 25px;
+        margin-bottom: 25px;
+    }
+
+    .appointments-heading {
+        min-width: 0;
+    }
+
+    .appointments-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #0d9488;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+    }
+
+    .appointments-title {
+        margin: 0 0 8px;
+        color: #203040;
+        font-size: 30px;
+        font-weight: 700;
+    }
+
+    .appointments-description {
+        margin: 0;
+        color: #718092;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .create-appointment-button {
+        flex-shrink: 0;
+        display: inline-block;
+        padding: 12px 21px;
+        background-color: #0d9488;
+        border: 1px solid #0d9488;
+        border-radius: 9px;
+        color: #ffffff;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 8px 18px rgba(13, 148, 136, 0.18);
+        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+        .create-appointment-button:hover,
+        .create-appointment-button:focus {
+            background-color: #087f8c;
+            border-color: #087f8c;
+            color: #ffffff;
+            text-decoration: none;
+            transform: translateY(-1px);
+        }
+
+    /* Bộ lọc trạng thái */
+    .appointment-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-bottom: 26px;
+        padding: 8px;
+        background-color: #ffffff;
+        border: 1px solid #e1ebeb;
+        border-radius: 12px;
+        box-shadow: 0 6px 20px rgba(31, 76, 79, 0.05);
+    }
+
+    .appointment-filter {
+        display: inline-block;
+        padding: 9px 16px;
+        border-radius: 8px;
+        color: #607181;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+        .appointment-filter:hover,
+        .appointment-filter:focus {
+            background-color: #edfafa;
+            color: #087f8c;
+            text-decoration: none;
+        }
+
+    .appointment-filter-active {
+        background-color: #0d9488;
+        color: #ffffff;
+    }
+
+        .appointment-filter-active:hover,
+        .appointment-filter-active:focus {
+            background-color: #087f8c;
+            color: #ffffff;
+        }
+
+    /* Danh sách lịch khám */
+    .appointments-list {
+        display: grid;
+        gap: 20px;
+    }
+
+    .appointment-card {
+        overflow: hidden;
+        background-color: #ffffff;
+        border: 1px solid #e1ebeb;
+        border-radius: 16px;
+        box-shadow: 0 9px 28px rgba(31, 76, 79, 0.07);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+        .appointment-card:hover {
+            border-color: #c7dddd;
+            box-shadow: 0 14px 34px rgba(31, 76, 79, 0.11);
+            transform: translateY(-2px);
+        }
+
+    .appointment-card-main {
+        display: grid;
+        grid-template-columns: 92px minmax(0, 1fr);
+    }
+
+    /* Khối ngày tháng */
+    .appointment-date {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 205px;
+        padding: 20px 12px;
+        background-color: #edfafa;
+        border-right: 1px solid #dcecec;
+        color: #0d766e;
+        text-align: center;
+    }
+
+    .appointment-day {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 31px;
+        font-weight: 700;
+        line-height: 1.1;
+    }
+
+    .appointment-month {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .appointment-year {
+        display: block;
+        margin-top: 4px;
+        color: #668886;
+        font-size: 12px;
+    }
+
+    /* Nội dung thẻ */
+    .appointment-content {
+        min-width: 0;
+        padding: 24px 27px;
+    }
+
+    .appointment-card-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 19px;
+    }
+
+    .appointment-subject-wrapper {
+        min-width: 0;
+    }
+
+    .appointment-code {
+        display: block;
+        margin-bottom: 5px;
+        color: #82909f;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .appointment-subject {
+        margin: 0;
+        overflow-wrap: break-word;
+        color: #203040;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    /* Trạng thái */
+    .status-badge {
+        flex-shrink: 0;
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-pending {
+        background-color: #fff7df;
+        color: #a26900;
+    }
+
+    .status-confirmed {
+        background-color: #e8f3ff;
+        color: #1769aa;
+    }
+
+    .status-completed {
+        background-color: #e7f8ef;
+        color: #187555;
+    }
+
+    .status-error {
+        background-color: #fff0f0;
+        color: #bd3838;
+    }
+
+    /* Thông tin */
+    .appointment-information {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .information-item {
+        min-width: 0;
+        padding: 13px 15px;
+        background-color: #f7fafa;
+        border: 1px solid #e8eeee;
+        border-radius: 9px;
+    }
+
+    .information-label {
+        display: block;
+        margin-bottom: 5px;
+        color: #82909f;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+    }
+
+    .information-value {
+        display: block;
+        overflow-wrap: break-word;
+        color: #354657;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.5;
+    }
+
+    /* Nội dung theo trạng thái */
+    .appointment-status-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 17px 27px;
+        background-color: #fbfdfd;
+        border-top: 1px solid #e8eeee;
+    }
+
+    .status-message {
+        min-width: 0;
+    }
+
+    .status-message-title {
+        display: block;
+        margin-bottom: 3px;
+        color: #354657;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .status-message-description {
+        margin: 0;
+        color: #718092;
+        font-size: 13px;
+        line-height: 1.55;
+    }
+
+    .appointment-actions {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .appointment-action {
+        display: inline-block;
+        padding: 9px 14px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .action-edit {
+        background-color: #edfafa;
+        border-color: #cbe8e5;
+        color: #087f8c;
+    }
+
+        .action-edit:hover,
+        .action-edit:focus {
+            background-color: #dff5f2;
+            color: #066d75;
+            text-decoration: none;
+        }
+
+    .action-delete {
+        background-color: #ffffff;
+        border-color: #efcccc;
+        color: #c23d3d;
+    }
+
+        .action-delete:hover,
+        .action-delete:focus {
+            background-color: #fff1f1;
+            color: #a92e2e;
+            text-decoration: none;
+        }
+
+    .action-call {
+        background-color: #0d9488;
+        border-color: #0d9488;
+        color: #ffffff;
+    }
+
+        .action-call:hover,
+        .action-call:focus {
+            background-color: #087f8c;
+            border-color: #087f8c;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+    .consultation-result {
+        margin-top: 15px;
+        padding: 14px 16px;
+        background-color: #f0f9f5;
+        border-left: 3px solid #39a77d;
+        border-radius: 7px;
+    }
+
+    .consultation-result-label {
+        display: block;
+        margin-bottom: 5px;
+        color: #187555;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .consultation-result-content {
+        margin: 0;
+        color: #405363;
+        font-size: 14px;
+        line-height: 1.6;
+        overflow-wrap: break-word;
+    }
+
+    /* Trạng thái không có dữ liệu */
+    .empty-appointments {
+        padding: 55px 25px;
+        background-color: #ffffff;
+        border: 1px solid #e1ebeb;
+        border-radius: 16px;
+        text-align: center;
+        box-shadow: 0 9px 28px rgba(31, 76, 79, 0.06);
+    }
+
+    .empty-symbol {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 18px;
+        background-color: #edfafa;
+        border-radius: 50%;
+        color: #0d9488;
+        font-size: 29px;
+        font-weight: 700;
+    }
+
+    .empty-title {
+        margin: 0 0 8px;
+        color: #203040;
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .empty-description {
+        margin: 0 0 22px;
+        color: #718092;
+        line-height: 1.6;
+    }
+
+    /* Phân trang */
+    .appointments-pagination {
+        margin-top: 30px;
+        text-align: center;
+    }
+
+    .page-information {
+        margin-bottom: 12px;
+        color: #718092;
+        font-size: 13px;
+    }
+
+    .appointments-pagination .pagination {
+        margin: 0;
+    }
+
+        .appointments-pagination .pagination > li > a,
+        .appointments-pagination .pagination > li > span {
+            margin: 0 3px;
+            padding: 8px 13px;
+            border: 1px solid #dce6e6;
+            border-radius: 7px;
+            color: #526574;
+        }
+
+            .appointments-pagination .pagination > li > a:hover,
+            .appointments-pagination .pagination > li > a:focus {
+                background-color: #edfafa;
+                border-color: #bcdedb;
+                color: #087f8c;
+            }
+
+        .appointments-pagination .pagination > .active > a,
+        .appointments-pagination .pagination > .active > span,
+        .appointments-pagination .pagination > .active > a:hover,
+        .appointments-pagination .pagination > .active > span:hover {
+            background-color: #0d9488;
+            border-color: #0d9488;
+            color: #ffffff;
+        }
+
+    @@media (max-width: 991px) {
+        .appointment-information {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .information-item:last-child {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .appointments-header {
+            display: block;
+        }
+
+        .appointments-title {
+            font-size: 26px;
+        }
+
+        .create-appointment-button {
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .appointment-filters {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .appointment-filter {
+            text-align: center;
+        }
+
+        .appointment-card-main {
+            display: block;
+        }
+
+        .appointment-date {
+            flex-direction: row;
+            justify-content: flex-start;
+            gap: 7px;
+            min-height: auto;
+            padding: 13px 20px;
+            border-right: 0;
+            border-bottom: 1px solid #dcecec;
+        }
+
+        .appointment-day {
+            margin-bottom: 0;
+            font-size: 21px;
+        }
+
+        .appointment-month,
+        .appointment-year {
+            margin: 0;
+            font-size: 12px;
+        }
+
+        .appointment-content {
+            padding: 21px 20px;
+        }
+
+        .appointment-card-header {
+            display: block;
+        }
+
+        .status-badge {
+            margin-top: 12px;
+        }
+
+        .appointment-information {
+            grid-template-columns: 1fr;
+        }
+
+        .information-item:last-child {
+            grid-column: auto;
+        }
+
+        .appointment-status-content {
+            display: block;
+            padding: 18px 20px;
+        }
+
+        .appointment-actions {
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .appointment-action {
+            flex: 1;
+            text-align: center;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .appointment-filters {
+            grid-template-columns: 1fr;
+        }
+
+        .appointment-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="appointments-page">
+    <header class="appointments-header">
+        <div class="appointments-heading">
+            <span class="appointments-label">Quản lý lịch hẹn</span>
+
+            <h1 class="appointments-title">Lịch khám của bạn</h1>
+
+            <p class="appointments-description">
+                Theo dõi trạng thái và quản lý các lịch khám đã đăng ký.
+            </p>
+        </div>
+
+        <a href="@Url.Action("Create", "LichKham")"
+           class="create-appointment-button">
+            + Đặt lịch khám mới
+        </a>
+    </header>
+
+    <nav class="appointment-filters"
+         aria-label="Lọc lịch khám theo trạng thái">
+
+        <a href="@Url.Action(
+                     "Index",
+                     "LichKham",
+                     new { id = userId }
+                 )"
+           class="appointment-filter appointment-filter-active">
+            Tất cả lịch khám
+        </a>
+
+        <a href="@Url.Action(
+                     "Dangxuly",
+                     "LichKham",
+                     new { id = userId }
+                 )"
+           class="appointment-filter">
+            Đang xác nhận
+        </a>
+
+        <a href="@Url.Action(
+                     "Daxacnhan",
+                     "LichKham",
+                     new { id = userId }
+                 )"
+           class="appointment-filter">
+            Đã xác nhận
+        </a>
+
+        <a href="@Url.Action(
+                     "Datuvanxong",
+                     "LichKham",
+                     new { id = userId }
+                 )"
+           class="appointment-filter">
+            Đã hoàn thành
+        </a>
+    </nav>
+
+    @if (Model != null && Model.Count > 0)
+    {
+        <div class="appointments-list">
+            @foreach (var item in Model)
+            {
+                var patientName =
+                    item.NguoiDung != null &&
+                    !string.IsNullOrWhiteSpace(item.NguoiDung.HoTen)
+                        ? item.NguoiDung.HoTen
+                        : "Không xác định";
+
+                var doctorName =
+                    item.QuanTri != null &&
+                    !string.IsNullOrWhiteSpace(item.QuanTri.HoTen)
+                        ? item.QuanTri.HoTen
+                        : "Chưa phân công";
+
+                var subject =
+                    !string.IsNullOrWhiteSpace(item.ChuDe)
+                        ? item.ChuDe
+                        : "Không có nội dung tư vấn";
+
+                var appointmentDay =
+                    item.BatDau.HasValue
+                        ? item.BatDau.Value.ToString("dd")
+                        : "--";
+
+                var appointmentMonth =
+                    item.BatDau.HasValue
+                        ? "Tháng " + item.BatDau.Value.ToString("MM")
+                        : "Chưa đặt";
+
+                var appointmentYear =
+                    item.BatDau.HasValue
+                        ? item.BatDau.Value.ToString("yyyy")
+                        : "";
+
+                var appointmentTime =
+                    item.BatDau.HasValue
+                        ? item.BatDau.Value.ToString("HH:mm - dd/MM/yyyy")
+                        : "Chưa xác định";
+
+                <article class="appointment-card">
+                    <div class="appointment-card-main">
+                        <div class="appointment-date">
+                            <span class="appointment-day">
+                                @appointmentDay
+                            </span>
+
+                            <span class="appointment-month">
+                                @appointmentMonth
+                            </span>
+
+                            <span class="appointment-year">
+                                @appointmentYear
+                            </span>
+                        </div>
+
+                        <div class="appointment-content">
+                            <div class="appointment-card-header">
+                                <div class="appointment-subject-wrapper">
+                                    <span class="appointment-code">
+                                        Mã lịch khám: #@item.IDLichKham
+                                    </span>
+
+                                    <h2 class="appointment-subject">
+                                        @subject
+                                    </h2>
+                                </div>
+
+                                @if (item.TrangThai == 0)
+                                {
+                                    <span class="status-badge status-pending">
+                                        Đang xác nhận
+                                    </span>
+                                }
+                                else if (item.TrangThai == 1)
+                                {
+                                    <span class="status-badge status-confirmed">
+                                        Đã xác nhận
+                                    </span>
+                                }
+                                else if (item.TrangThai == 2)
+                                {
+                                    <span class="status-badge status-completed">
+                                        Đã hoàn thành
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-error">
+                                        Không xác định
+                                    </span>
+                                }
+                            </div>
+
+                            <div class="appointment-information">
+                                <div class="information-item">
+                                    <span class="information-label">
+                                        Người đặt lịch
+                                    </span>
+
+                                    <span class="information-value">
+                                        @patientName
+                                    </span>
+                                </div>
+
+                                <div class="information-item">
+                                    <span class="information-label">
+                                        Bác sĩ tư vấn
+                                    </span>
+
+                                    <span class="information-value">
+                                        @doctorName
+                                    </span>
+                                </div>
+
+                                <div class="information-item">
+                                    <span class="information-label">
+                                        Thời gian hẹn
+                                    </span>
+
+                                    <span class="information-value">
+                                        @appointmentTime
+                                    </span>
+                                </div>
+                            </div>
+
+                            @if (item.TrangThai == 2)
+                            {
+                                <div class="consultation-result">
+                                    <span class="consultation-result-label">
+                                        Ghi chú tư vấn
+                                    </span>
+
+                                    <p class="consultation-result-content">
+                                        @(string.IsNullOrWhiteSpace(item.KetQuaKham)
+                                            ? "Chưa có ghi chú sau tư vấn."
+                                            : item.KetQuaKham)
+                                    </p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="appointment-status-content">
+                        @if (item.TrangThai == 0)
+                        {
+                            <div class="status-message">
+                                <span class="status-message-title">
+                                    Lịch khám đang chờ xác nhận
+                                </span>
+
+                                <p class="status-message-description">
+                                    Bạn có thể chỉnh sửa hoặc xóa lịch khi
+                                    cơ sở y tế chưa xác nhận.
+                                </p>
+                            </div>
+
+                            <div class="appointment-actions">
+                                @Html.ActionLink(
+                                    "Chỉnh sửa",
+                                    "Edit",
+                                    "LichKham",
+                                    new { id = item.IDLichKham },
+                                    new
+                                    {
+                                        @class =
+                                            "appointment-action action-edit"
+                                    })
+
+                                @Html.ActionLink(
+                                    "Xóa lịch",
+                                    "Delete",
+                                    "LichKham",
+                                    new { id = item.IDLichKham },
+                                    new
+                                    {
+                                        @class =
+                                            "appointment-action action-delete"
+                                    })
+                            </div>
+                        }
+                        else if (item.TrangThai == 1)
+                        {
+                            if (item.BatDau.HasValue)
+                            {
+                                var remainingTime =
+                                    item.BatDau.Value.Subtract(currentTime);
+
+                                if (remainingTime.TotalSeconds > 0)
+                                {
+                                    <div class="status-message">
+                                        <span class="status-message-title">
+                                            Chưa đến thời gian tư vấn
+                                        </span>
+
+                                        <p class="status-message-description">
+                                            Còn
+                                            <strong>
+                                                @remainingTime.Days ngày,
+                                                @remainingTime.Hours giờ,
+                                                @remainingTime.Minutes phút
+                                            </strong>
+                                            trước lịch hẹn.
+                                        </p>
+                                    </div>
+
+                                    <div class="appointment-actions">
+                                        <span class="appointment-action action-edit">
+                                            Đang chờ đến giờ
+                                        </span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="status-message">
+                                        <span class="status-message-title">
+                                            Đã đến thời gian tư vấn
+                                        </span>
+
+                                        <p class="status-message-description">
+                                            Sử dụng đường dẫn cuộc gọi được
+                                            cung cấp để bắt đầu tư vấn.
+                                        </p>
+                                    </div>
+
+                                    <div class="appointment-actions">
+                                        @if (!string.IsNullOrWhiteSpace(item.DiaChi))
+                                        {
+                                            <a href="@item.DiaChi"
+                                               target="_blank"
+                                               rel="noopener noreferrer"
+                                               class="appointment-action action-call">
+                                                Bắt đầu cuộc gọi
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="appointment-action action-delete">
+                                                Chưa có liên kết
+                                            </span>
+                                        }
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="status-message">
+                                    <span class="status-message-title">
+                                        Chưa có thời gian lịch hẹn
+                                    </span>
+
+                                    <p class="status-message-description">
+                                        Không đủ dữ liệu để xác định thời gian
+                                        bắt đầu tư vấn.
+                                    </p>
+                                </div>
+                            }
+                        }
+                        else if (item.TrangThai == 2)
+                        {
+                            <div class="status-message">
+                                <span class="status-message-title">
+                                    Buổi tư vấn đã hoàn thành
+                                </span>
+
+                                <p class="status-message-description">
+                                    Kết quả và ghi chú tư vấn được hiển thị
+                                    trong thông tin lịch khám.
+                                </p>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="status-message">
+                                <span class="status-message-title">
+                                    Không xác định được trạng thái
+                                </span>
+
+                                <p class="status-message-description">
+                                    Không đủ dữ liệu để xác minh trạng thái
+                                    của lịch khám này.
+                                </p>
+                            </div>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+
+        <div class="appointments-pagination">
+            <div class="page-information">
+                Trang
+                @(Model.PageCount < Model.PageNumber
+                    ? 0
+                    : Model.PageNumber)
+                / @Model.PageCount
+            </div>
+
+            @Html.PagedListPager(
+                Model,
+                page => Url.Action(
+                    "Index",
+                    "LichKham",
+                    new
+                    {
+                        id = userId,
+                        page = page
+                    }))
+        </div>
+    }
+    else
+    {
+        <div class="empty-appointments">
+            <div class="empty-symbol">+</div>
+
+            <h2 class="empty-title">
+                Bạn chưa có lịch khám
+            </h2>
+
+            <p class="empty-description">
+                Tạo lịch khám mới để lựa chọn bác sĩ và thời gian tư vấn
+                phù hợp.
+            </p>
+
+            <a href="@Url.Action("Create", "LichKham")"
+               class="create-appointment-button">
+                Đặt lịch khám ngay
+            </a>
+        </div>
+    }
+</div>

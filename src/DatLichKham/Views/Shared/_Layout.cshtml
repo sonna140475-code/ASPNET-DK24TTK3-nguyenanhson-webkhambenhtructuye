@@ -1,0 +1,708 @@
+﻿@using DatLichKham.Models
+
+@{
+    var u = Session["user"] as NguoiDung;
+    var userBS = Session["userBS"] as QuanTri;
+
+    var isGuest = u == null && userBS == null;
+    var isPatient = u != null && userBS == null;
+    var isDoctor = userBS != null;
+
+    var currentController =
+        (ViewContext.RouteData.Values["controller"] ?? "").ToString();
+
+    var currentAction =
+        (ViewContext.RouteData.Values["action"] ?? "").ToString();
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewBag.Title - Đặt lịch khám trực tuyến</title>
+
+    @Styles.Render("~/Content/css")
+    @Styles.Render("~/Content/fullcalendarcss")
+
+    <link href="~/Common/css/StyleMenu.css"
+          rel="stylesheet" />
+
+    <link href="~/Common/Icon/css/all.css"
+          rel="stylesheet" />
+
+    <style type="text/css">
+        html {
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding-top: 68px;
+            padding-bottom: 0;
+            background-color: #f4f8f8;
+            color: #263648;
+        }
+
+        /* ==========================================
+           THANH ĐIỀU HƯỚNG
+        ========================================== */
+
+        .site-navbar {
+            min-height: 68px;
+            margin-bottom: 0;
+            background-color: #0d9488;
+            border: 0;
+            border-radius: 0;
+            box-shadow: 0 4px 18px rgba(24, 75, 78, 0.16);
+        }
+
+            .site-navbar .container {
+                position: relative;
+            }
+
+            .site-navbar .navbar-header {
+                min-height: 68px;
+            }
+
+            .site-navbar .navbar-brand {
+                display: flex;
+                align-items: center;
+                height: 68px;
+                padding-top: 0;
+                padding-bottom: 0;
+                color: #ffffff;
+                font-size: 17px;
+                font-weight: 700;
+                text-decoration: none;
+            }
+
+                .site-navbar .navbar-brand:hover,
+                .site-navbar .navbar-brand:focus {
+                    color: #ffffff;
+                    text-decoration: none;
+                }
+
+        .brand-symbol {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            margin-right: 10px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            color: #0d9488;
+            font-size: 25px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .brand-text {
+            white-space: nowrap;
+        }
+
+        .site-navbar .navbar-nav > li > a {
+            padding-top: 24px;
+            padding-bottom: 24px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: color 0.2s ease, background-color 0.2s ease;
+        }
+
+            .site-navbar .navbar-nav > li > a:hover,
+            .site-navbar .navbar-nav > li > a:focus {
+                background-color: rgba(255, 255, 255, 0.11);
+                color: #ffffff;
+            }
+
+        .site-navbar .navbar-nav > .active > a,
+        .site-navbar .navbar-nav > .active > a:hover,
+        .site-navbar .navbar-nav > .active > a:focus {
+            background-color: rgba(255, 255, 255, 0.17);
+            color: #ffffff;
+        }
+
+        .site-navbar .navbar-nav > .open > a,
+        .site-navbar .navbar-nav > .open > a:hover,
+        .site-navbar .navbar-nav > .open > a:focus {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+        }
+
+        .site-navbar .caret {
+            margin-left: 5px;
+        }
+
+        /* Dropdown */
+
+        .site-navbar .dropdown-menu {
+            min-width: 235px;
+            padding: 8px 0;
+            overflow: hidden;
+            border: 0;
+            border-radius: 10px;
+            box-shadow: 0 12px 32px rgba(31, 66, 70, 0.18);
+        }
+
+            .site-navbar .dropdown-menu > li > a {
+                padding: 11px 18px;
+                color: #405363;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+                .site-navbar .dropdown-menu > li > a:hover,
+                .site-navbar .dropdown-menu > li > a:focus {
+                    background-color: #edfafa;
+                    color: #087f8c;
+                }
+
+            .site-navbar .dropdown-menu .divider {
+                margin: 5px 0;
+                background-color: #e8eeee;
+            }
+
+        /* Nút điều khiển mobile */
+
+        .site-navbar .navbar-toggle {
+            margin-top: 16px;
+            margin-bottom: 16px;
+            border-color: rgba(255, 255, 255, 0.55);
+        }
+
+            .site-navbar .navbar-toggle:hover,
+            .site-navbar .navbar-toggle:focus {
+                background-color: rgba(255, 255, 255, 0.12);
+            }
+
+            .site-navbar .navbar-toggle .icon-bar {
+                background-color: #ffffff;
+            }
+
+        /* Khu vực tài khoản */
+
+        .site-navbar .nav-account > a {
+            text-transform: none;
+        }
+
+        .site-navbar .nav-login > a {
+            text-transform: none;
+        }
+
+        /* ==========================================
+           NỘI DUNG TRANG
+        ========================================== */
+
+        .site-page {
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - 68px);
+        }
+
+        .site-main {
+            flex: 1;
+            width: 100%;
+            padding-top: 30px;
+            padding-bottom: 55px;
+        }
+
+            .site-main::before,
+            .site-main::after {
+                display: table;
+                content: "";
+            }
+
+            .site-main::after {
+                clear: both;
+            }
+
+        /* ==========================================
+           CHÂN TRANG
+        ========================================== */
+
+        .site-footer {
+            width: 100%;
+            padding: 35px 0;
+            background-color: #123e42;
+            color: rgba(255, 255, 255, 0.78);
+        }
+
+        .footer-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 30px;
+        }
+
+        .footer-information {
+            max-width: 650px;
+        }
+
+        .footer-title {
+            margin: 0 0 8px;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .footer-description {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .footer-copyright {
+            flex-shrink: 0;
+            margin: 0;
+            font-size: 13px;
+            text-align: right;
+        }
+
+        /* ==========================================
+           RESPONSIVE
+        ========================================== */
+
+        @@media (max-width: 1199px) {
+            .site-navbar .navbar-brand {
+                font-size: 15px;
+            }
+
+            .site-navbar .navbar-nav > li > a {
+                padding-right: 9px;
+                padding-left: 9px;
+                font-size: 12px;
+            }
+        }
+
+        @@media (max-width: 991px) and (min-width: 768px) {
+            .brand-text {
+                display: none;
+            }
+
+            .brand-symbol {
+                margin-right: 0;
+            }
+
+            .site-navbar .navbar-nav > li > a {
+                padding-right: 7px;
+                padding-left: 7px;
+                font-size: 11px;
+            }
+        }
+
+        @@media (max-width: 767px) {
+            body {
+                padding-top: 60px;
+            }
+
+            .site-navbar {
+                min-height: 60px;
+            }
+
+                .site-navbar .navbar-header {
+                    min-height: 60px;
+                }
+
+                .site-navbar .navbar-brand {
+                    height: 60px;
+                }
+
+                .site-navbar .navbar-toggle {
+                    margin-top: 13px;
+                    margin-bottom: 13px;
+                }
+
+                .site-navbar .navbar-collapse {
+                    max-height: calc(100vh - 60px);
+                    padding-bottom: 12px;
+                    background-color: #087f8c;
+                    border-top: 1px solid rgba(255, 255, 255, 0.15);
+                    box-shadow: none;
+                }
+
+                .site-navbar .navbar-nav {
+                    margin-top: 5px;
+                    margin-bottom: 5px;
+                }
+
+                    .site-navbar .navbar-nav > li > a {
+                        padding: 13px 18px;
+                        font-size: 12px;
+                    }
+
+                    .site-navbar .navbar-nav .open .dropdown-menu {
+                        padding: 5px 0 5px 14px;
+                        box-shadow: none;
+                    }
+
+                        .site-navbar .navbar-nav .open .dropdown-menu > li > a {
+                            padding: 11px 18px;
+                            color: rgba(255, 255, 255, 0.88);
+                        }
+
+                            .site-navbar .navbar-nav .open .dropdown-menu > li > a:hover,
+                            .site-navbar .navbar-nav .open .dropdown-menu > li > a:focus {
+                                background-color: rgba(255, 255, 255, 0.1);
+                                color: #ffffff;
+                            }
+
+                        .site-navbar .navbar-nav .open .dropdown-menu .divider {
+                            background-color: rgba(255, 255, 255, 0.15);
+                        }
+
+            .site-page {
+                min-height: calc(100vh - 60px);
+            }
+
+            .site-main {
+                padding-top: 20px;
+                padding-bottom: 40px;
+            }
+
+            .footer-content {
+                display: block;
+                text-align: center;
+            }
+
+            .footer-information {
+                max-width: none;
+            }
+
+            .footer-copyright {
+                margin-top: 20px;
+                text-align: center;
+            }
+        }
+    </style>
+
+    @Scripts.Render("~/bundles/modernizr")
+
+    @RenderSection("styles", required: false)
+</head>
+
+<body>
+    <nav class="navbar navbar-inverse navbar-fixed-top site-navbar">
+        <div class="container">
+            <div class="navbar-header">
+                <button type="button"
+                        class="navbar-toggle collapsed"
+                        data-toggle="collapse"
+                        data-target="#main-navigation"
+                        aria-expanded="false"
+                        aria-controls="main-navigation">
+
+                    <span class="sr-only">Mở menu điều hướng</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+
+                <a class="navbar-brand"
+                   href="@Url.Action("Index", "Home")">
+
+                    <span class="brand-symbol">+</span>
+                    <span class="brand-text">Đặt lịch khám</span>
+                </a>
+            </div>
+
+            <div class="collapse navbar-collapse"
+                 id="main-navigation">
+
+                <ul class="nav navbar-nav">
+                    <li class="@(currentController == "Home" &&
+                                 currentAction == "Index"
+                                     ? "active"
+                                     : "")">
+
+                        @Html.ActionLink(
+                            "Trang chủ",
+                            "Index",
+                            "Home"
+                        )
+                    </li>
+
+                    @if (isGuest)
+                    {
+                        <li class="@(currentController == "Hoidap"
+                                         ? "active"
+                                         : "")">
+
+                            @Html.ActionLink(
+                                "Hỏi đáp trực tuyến",
+                                "ListAll",
+                                "Hoidap"
+                            )
+                        </li>
+                    }
+                    else if (isPatient)
+                    {
+                        <li class="dropdown @(currentController == "Hoidap"
+                                                  ? "active"
+                                                  : "")">
+
+                            <a href="#"
+                               class="dropdown-toggle"
+                               data-toggle="dropdown"
+                               role="button"
+                               aria-haspopup="true"
+                               aria-expanded="false">
+
+                                Hỏi đáp
+                                <span class="caret"></span>
+                            </a>
+
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a href="@Url.Action(
+                                                 "Index",
+                                                 "Hoidap",
+                                                 new
+                                                 {
+                                                     id = u.IDNguoiDung
+                                                 }
+                                             )">
+                                        Câu hỏi của bạn
+                                    </a>
+                                </li>
+
+                                <li class="divider"></li>
+
+                                <li>
+                                    <a href="@Url.Action(
+                                                 "Cauhoichoxuly",
+                                                 "Hoidap",
+                                                 new
+                                                 {
+                                                     id = u.IDNguoiDung
+                                                 }
+                                             )">
+                                        Câu hỏi chờ giải đáp
+                                    </a>
+                                </li>
+
+                                <li class="divider"></li>
+
+                                <li>
+                                    <a href="@Url.Action(
+                                                 "ListAll",
+                                                 "Hoidap"
+                                             )">
+                                        Tất cả câu hỏi
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <li class="dropdown @(currentController == "LichKham"
+                                                  ? "active"
+                                                  : "")">
+
+                            <a href="#"
+                               class="dropdown-toggle"
+                               data-toggle="dropdown"
+                               role="button"
+                               aria-haspopup="true"
+                               aria-expanded="false">
+
+                                Đặt lịch hẹn
+                                <span class="caret"></span>
+                            </a>
+
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a href="@Url.Action(
+                                                 "Index",
+                                                 "LichKham",
+                                                 new
+                                                 {
+                                                     id = u.IDNguoiDung
+                                                 }
+                                             )">
+                                        Lịch hẹn của bạn
+                                    </a>
+                                </li>
+
+                                <li class="divider"></li>
+
+                                <li>
+                                    <a href="@Url.Action(
+                                                 "Create",
+                                                 "LichKham"
+                                             )">
+                                        Đặt lịch ngay
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="@(currentController == "Bacsi" &&
+                                     currentAction == "Index"
+                                         ? "active"
+                                         : "")">
+
+                            @Html.ActionLink(
+                                "Danh sách bác sĩ",
+                                "Index",
+                                "Bacsi"
+                            )
+                        </li>
+                    }
+                    else if (isDoctor)
+                    {
+                        <li class="@(currentController == "Bacsi" &&
+                                     currentAction == "Quanlyhoidap"
+                                         ? "active"
+                                         : "")">
+
+                            @Html.ActionLink(
+                                "Trả lời câu hỏi",
+                                "Quanlyhoidap",
+                                "Bacsi"
+                            )
+                        </li>
+
+                        <li class="@(currentController == "Bacsi" &&
+                                     currentAction == "Kiemtralichhen"
+                                         ? "active"
+                                         : "")">
+
+                            @Html.ActionLink(
+                                "Lịch khám",
+                                "Kiemtralichhen",
+                                "Bacsi"
+                            )
+                        </li>
+                    }
+                </ul>
+
+                <ul class="nav navbar-nav navbar-right">
+                    @if (isGuest)
+                    {
+                        <li class="nav-login">
+                            @Html.ActionLink(
+                                "Đăng nhập",
+                                "Dangnhap",
+                                "Home"
+                            )
+                        </li>
+
+                        <li class="nav-login">
+                            @Html.ActionLink(
+                                "Đăng ký",
+                                "Dangky",
+                                "Home"
+                            )
+                        </li>
+                    }
+                    else if (isPatient)
+                    {
+                        <li class="dropdown nav-account">
+                            <a href="#"
+                               class="dropdown-toggle"
+                               data-toggle="dropdown"
+                               role="button"
+                               aria-haspopup="true"
+                               aria-expanded="false">
+
+                                Tài khoản: @u.TaiKhoan
+                                <span class="caret"></span>
+                            </a>
+
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a href="@Url.Action(
+                                                 "Details",
+                                                 "Nguoidung",
+                                                 new
+                                                 {
+                                                     id = u.IDNguoiDung
+                                                 }
+                                             )">
+                                        Hồ sơ cá nhân
+                                    </a>
+                                </li>
+
+                                <li class="divider"></li>
+
+                                <li>
+                                    @Html.ActionLink(
+                                        "Đăng xuất",
+                                        "DangXuat",
+                                        "Home"
+                                    )
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else if (isDoctor)
+                    {
+                        <li class="dropdown nav-account">
+                            <a href="#"
+                               class="dropdown-toggle"
+                               data-toggle="dropdown"
+                               role="button"
+                               aria-haspopup="true"
+                               aria-expanded="false">
+
+                                Bác sĩ: @userBS.HoTen
+                                <span class="caret"></span>
+                            </a>
+
+                            <ul class="dropdown-menu">
+                                <li>
+                                    @Html.ActionLink(
+                                        "Đăng xuất",
+                                        "DangXuatBS",
+                                        "Home"
+                                    )
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="site-page">
+        <main class="site-main">
+            <div class="container">
+                @RenderBody()
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-information">
+                        <h3 class="footer-title">
+                            Website đặt lịch khám bệnh
+                        </h3>
+
+                        <p class="footer-description">
+                            Hỗ trợ người bệnh tìm kiếm cơ sở y tế,
+                            lựa chọn bác sĩ và đăng ký lịch khám trực tuyến.
+                        </p>
+                    </div>
+
+                    <p class="footer-copyright">
+                        &copy; @DateTime.Now.Year Đặt lịch khám
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @Scripts.Render("~/bundles/fullcalendarjs")
+
+    @RenderSection("scripts", required: false)
+</body>
+</html>

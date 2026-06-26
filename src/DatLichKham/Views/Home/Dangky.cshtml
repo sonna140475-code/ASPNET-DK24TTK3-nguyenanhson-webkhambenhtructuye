@@ -1,0 +1,606 @@
+﻿@model DatLichKham.Models.NguoiDung
+
+@{
+    ViewBag.Title = "Đăng ký tài khoản";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style type="text/css">
+    .register-page {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100vh - 255px);
+        padding: 30px 0;
+    }
+
+    .register-card {
+        display: grid;
+        width: 100%;
+        max-width: 1050px;
+        overflow: hidden;
+        background-color: #ffffff;
+        border: 1px solid #e1ebeb;
+        border-radius: 20px;
+        box-shadow: 0 18px 50px rgba(31, 76, 79, 0.12);
+        grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.4fr);
+    }
+
+    /* Khu vực giới thiệu */
+    .register-introduction {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 650px;
+        padding: 50px 42px;
+        overflow: hidden;
+        background: linear-gradient( 145deg, #087f8c 0%, #0d9488 55%, #2fb4a5 100% );
+        color: #ffffff;
+    }
+
+        .register-introduction::before,
+        .register-introduction::after {
+            position: absolute;
+            content: "";
+            border: 40px solid rgba(255, 255, 255, 0.07);
+            border-radius: 50%;
+        }
+
+        .register-introduction::before {
+            top: -105px;
+            right: -100px;
+            width: 280px;
+            height: 280px;
+        }
+
+        .register-introduction::after {
+            bottom: -145px;
+            left: -120px;
+            width: 320px;
+            height: 320px;
+        }
+
+    .introduction-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .register-symbol {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 58px;
+        height: 58px;
+        margin-bottom: 25px;
+        background-color: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 16px;
+        font-size: 35px;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .introduction-title {
+        margin: 0 0 16px;
+        font-size: 31px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .introduction-description {
+        margin: 0 0 30px;
+        color: rgba(255, 255, 255, 0.88);
+        font-size: 15px;
+        line-height: 1.75;
+    }
+
+    .register-benefits {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+        .register-benefits li {
+            position: relative;
+            margin-bottom: 15px;
+            padding-left: 33px;
+            color: rgba(255, 255, 255, 0.92);
+            line-height: 1.5;
+        }
+
+            .register-benefits li::before {
+                position: absolute;
+                top: 0;
+                left: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 22px;
+                height: 22px;
+                content: "✓";
+                background-color: rgba(255, 255, 255, 0.18);
+                border-radius: 50%;
+                color: #ffffff;
+                font-size: 11px;
+                font-weight: 700;
+            }
+
+    /* Khu vực biểu mẫu */
+    .register-form-section {
+        display: flex;
+        align-items: center;
+        padding: 45px 50px;
+    }
+
+    .register-form-wrapper {
+        width: 100%;
+        max-width: 610px;
+        margin: 0 auto;
+    }
+
+    .register-heading {
+        margin-bottom: 28px;
+    }
+
+    .register-heading-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #0d9488;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+    }
+
+    .register-title {
+        margin: 0 0 10px;
+        color: #203040;
+        font-size: 29px;
+        font-weight: 700;
+    }
+
+    .register-subtitle {
+        margin: 0;
+        color: #718092;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .register-validation-summary {
+        margin-bottom: 20px;
+        padding: 12px 15px;
+        background-color: #fff1f1;
+        border: 1px solid #f4caca;
+        border-radius: 8px;
+        color: #c43838;
+        font-size: 13px;
+    }
+
+        .register-validation-summary ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+    .register-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 19px 20px;
+    }
+
+    .register-form-group {
+        min-width: 0;
+    }
+
+    .register-form-group-full {
+        grid-column: 1 / -1;
+    }
+
+    .register-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #354657;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .register-input,
+    .register-select {
+        width: 100%;
+        height: 46px;
+        padding: 10px 13px;
+        background-color: #ffffff;
+        border: 1px solid #cedadb;
+        border-radius: 9px;
+        color: #263648;
+        box-shadow: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .register-input:focus,
+        .register-select:focus {
+            border-color: #0d9488;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.11);
+        }
+
+        .register-input.input-validation-error,
+        .register-select.input-validation-error {
+            border-color: #dc4c4c;
+        }
+
+    .field-validation-error {
+        display: block;
+        margin-top: 7px;
+        color: #c93c3c;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .register-submit {
+        width: 100%;
+        height: 47px;
+        margin-top: 4px;
+        background-color: #0d9488;
+        border: 1px solid #0d9488;
+        border-radius: 9px;
+        color: #ffffff;
+        font-weight: 700;
+        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+        .register-submit:hover,
+        .register-submit:focus {
+            background-color: #087f8c;
+            border-color: #087f8c;
+            color: #ffffff;
+            outline: none;
+            transform: translateY(-1px);
+        }
+
+    .register-links {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 24px;
+        padding-top: 21px;
+        border-top: 1px solid #e7eeee;
+        color: #718092;
+        font-size: 13px;
+        text-align: center;
+    }
+
+        .register-links a {
+            color: #0d9488;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+            .register-links a:hover,
+            .register-links a:focus {
+                color: #087f8c;
+                text-decoration: underline;
+            }
+
+    .register-home-link {
+        margin-top: 13px;
+        text-align: center;
+    }
+
+        .register-home-link a {
+            color: #607181;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+            .register-home-link a:hover,
+            .register-home-link a:focus {
+                color: #0d9488;
+                text-decoration: underline;
+            }
+
+    @@media (max-width: 991px) {
+        .register-card {
+            grid-template-columns: minmax(270px, 0.75fr) minmax(0, 1.25fr);
+        }
+
+        .register-introduction {
+            padding: 40px 30px;
+        }
+
+        .register-form-section {
+            padding: 40px 32px;
+        }
+
+        .introduction-title {
+            font-size: 26px;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .register-page {
+            min-height: auto;
+            padding: 5px 0 20px;
+        }
+
+        .register-card {
+            display: block;
+            border-radius: 15px;
+        }
+
+        .register-introduction {
+            min-height: auto;
+            padding: 32px 25px;
+        }
+
+        .register-symbol {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 18px;
+            font-size: 30px;
+        }
+
+        .introduction-title {
+            font-size: 24px;
+        }
+
+        .introduction-description {
+            margin-bottom: 0;
+        }
+
+        .register-benefits {
+            display: none;
+        }
+
+        .register-form-section {
+            padding: 32px 24px;
+        }
+
+        .register-title {
+            font-size: 25px;
+        }
+
+        .register-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .register-form-group-full {
+            grid-column: auto;
+        }
+    }
+</style>
+
+<div class="register-page">
+    <div class="register-card">
+        <section class="register-introduction">
+            <div class="introduction-content">
+                <div class="register-symbol">+</div>
+
+                <h1 class="introduction-title">
+                    Tạo tài khoản đặt lịch khám
+                </h1>
+
+                <p class="introduction-description">
+                    Đăng ký tài khoản để chủ động đặt lịch và quản lý thông tin
+                    khám bệnh trực tuyến.
+                </p>
+
+                <ul class="register-benefits">
+                    <li>Đặt lịch khám trực tuyến thuận tiện</li>
+                    <li>Theo dõi và quản lý các lịch hẹn</li>
+                    <li>Tìm kiếm trung tâm y tế và bác sĩ</li>
+                    <li>Gửi câu hỏi tư vấn trên hệ thống</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="register-form-section">
+            <div class="register-form-wrapper">
+                <div class="register-heading">
+                    <span class="register-heading-label">
+                        Tài khoản người dùng
+                    </span>
+
+                    <h2 class="register-title">
+                        Đăng ký tài khoản
+                    </h2>
+
+                    <p class="register-subtitle">
+                        Vui lòng cung cấp đầy đủ thông tin để tạo tài khoản.
+                    </p>
+                </div>
+
+                @using (Html.BeginForm(
+                    "Dangky",
+                    "Home",
+                    FormMethod.Post,
+                    new { @class = "register-form" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    @Html.ValidationSummary(
+                        true,
+                        "",
+                        new
+                        {
+                            @class =
+                                "text-danger register-validation-summary"
+                        })
+
+                    <div class="register-form-grid">
+                        <div class="register-form-group register-form-group-full">
+                            @Html.LabelFor(
+                                model => model.HoTen,
+                                new { @class = "register-label" })
+
+                            @Html.TextBoxFor(
+                                model => model.HoTen,
+                                new
+                                {
+                                    @class = "form-control register-input",
+                                    placeholder = "Nhập họ và tên",
+                                    autocomplete = "name"
+                                })
+
+                            @Html.ValidationMessageFor(
+                                model => model.HoTen,
+                                "",
+                                new { @class = "text-danger" })
+                        </div>
+
+                        <div class="register-form-group">
+                            @Html.LabelFor(
+                                model => model.Email,
+                                new { @class = "register-label" })
+
+                            @Html.TextBoxFor(
+                                model => model.Email,
+                                new
+                                {
+                                    @class = "form-control register-input",
+                                    placeholder = "Nhập địa chỉ email",
+                                    type = "email",
+                                    autocomplete = "email"
+                                })
+
+                            @Html.ValidationMessageFor(
+                                model => model.Email,
+                                "",
+                                new { @class = "text-danger" })
+                        </div>
+
+                        <div class="register-form-group">
+                            @Html.LabelFor(
+                                model => model.DienThoai,
+                                new { @class = "register-label" })
+
+                            @Html.TextBoxFor(
+                                model => model.DienThoai,
+                                new
+                                {
+                                    @class = "form-control register-input",
+                                    placeholder = "Nhập số điện thoại",
+                                    type = "tel",
+                                    autocomplete = "tel"
+                                })
+
+                            @Html.ValidationMessageFor(
+                                model => model.DienThoai,
+                                "",
+                                new { @class = "text-danger" })
+                        </div>
+
+                        <div class="register-form-group">
+                            @Html.LabelFor(
+                                model => model.TaiKhoan,
+                                new { @class = "register-label" })
+
+                            @Html.TextBoxFor(
+                                model => model.TaiKhoan,
+                                new
+                                {
+                                    @class = "form-control register-input",
+                                    placeholder = "Nhập tên tài khoản",
+                                    autocomplete = "username"
+                                })
+
+                            @Html.ValidationMessageFor(
+                                model => model.TaiKhoan,
+                                "",
+                                new { @class = "text-danger" })
+                        </div>
+
+                        <div class="register-form-group">
+                            @Html.LabelFor(
+                                model => model.MatKhau,
+                                new { @class = "register-label" })
+
+                            @Html.PasswordFor(
+                                model => model.MatKhau,
+                                new
+                                {
+                                    @class = "form-control register-input",
+                                    placeholder = "Nhập mật khẩu",
+                                    autocomplete = "new-password"
+                                })
+
+                            @Html.ValidationMessageFor(
+                                model => model.MatKhau,
+                                "",
+                                new { @class = "text-danger" })
+                        </div>
+
+                        <div class="register-form-group">
+                            @Html.LabelFor(
+                                model => model.IDGioiTinh,
+                                "Giới tính",
+                                new { @class = "register-label" })
+
+                            @Html.DropDownList(
+                                "IDGioiTinh",
+                                null,
+                                "Chọn giới tính",
+                                new
+                                {
+                                    @class =
+                                        "form-control register-select"
+                                })
+
+                            @Html.ValidationMessageFor(
+                                model => model.IDGioiTinh,
+                                "",
+                                new { @class = "text-danger" })
+                        </div>
+
+                        <div class="register-form-group">
+                            @Html.LabelFor(
+                                model => model.IDTinh,
+                                "Tỉnh/Thành phố",
+                                new { @class = "register-label" })
+
+                            @Html.DropDownList(
+                                "IDTinh",
+                                null,
+                                "Chọn tỉnh/thành phố",
+                                new
+                                {
+                                    @class =
+                                        "form-control register-select"
+                                })
+
+                            @Html.ValidationMessageFor(
+                                model => model.IDTinh,
+                                "",
+                                new { @class = "text-danger" })
+                        </div>
+
+                        <div class="register-form-group register-form-group-full">
+                            <button type="submit" class="register-submit">
+                                Tạo tài khoản
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="register-links">
+                        <span>Bạn đã có tài khoản?</span>
+
+                        @Html.ActionLink(
+                            "Đăng nhập ngay",
+                            "Dangnhap",
+                            "Home"
+                        )
+                    </div>
+
+                    <div class="register-home-link">
+                        @Html.ActionLink(
+                            "Quay lại trang chủ",
+                            "Index",
+                            "Home"
+                        )
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</div>
